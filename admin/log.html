@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log Aktivitas | Admin Panel QNET</title>
+    <meta name="description" content="Halaman Log Aktivitas Admin Panel QNET">
+    <link rel="icon" type="image/png" href="../assets/photos/favicon.png">
+    
+    <!-- Font & Icons -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css">
+    
+    <style>
+        :root {
+            --primary: #3a7bd5;
+            --secondary: #6c757d;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --sidebar-width: 240px;
+            --header-height: 60px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f5f7fa;
+            color: #495057;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            background: white;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .sidebar-brand {
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            padding: 0 1.5rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            text-decoration: none;
+            color: var(--dark);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .sidebar-brand img {
+            height: 30px;
+            margin-right: 10px;
+        }
+
+        .sidebar-menu {
+            padding: 1rem 0;
+            overflow-y: auto;
+            height: calc(100vh - var(--header-height));
+        }
+
+        .nav-item {
+            margin: 0.25rem 1rem;
+        }
+
+        .nav-link {
+            color: var(--secondary);
+            border-radius: 6px;
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .nav-link:hover {
+            background-color: rgba(58, 123, 213, 0.1);
+            color: var(--primary);
+        }
+
+        .nav-link.active {
+            background-color: rgba(58, 123, 213, 0.15);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .nav-link i {
+            margin-right: 10px;
+            font-size: 0.9rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        /* Topbar */
+        .topbar {
+            height: var(--header-height);
+            background: white;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            object-fit: cover;
+            border: 2px solid #e9ecef;
+        }
+
+        /* Content */
+        .content-wrapper {
+            padding: 1.5rem;
+        }
+
+        .page-header {
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-title h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9ecef;
+        }
+
+        .filter-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+
+        /* Log Table */
+        .log-table-container {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9ecef;
+        }
+
+        .log-table-header {
+            padding: 1rem 1.5rem;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .log-table-title {
+            font-weight: 600;
+            color: var(--dark);
+            margin: 0;
+        }
+
+        .data-table {
+            width: 100% !important;
+            margin: 0;
+        }
+
+        .data-table thead th {
+            background-color: #f8f9fa;
+            color: var(--dark);
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            border-bottom: 1px solid #e9ecef;
+            vertical-align: middle;
+        }
+
+        .data-table tbody td {
+            padding: 0.75rem 1.5rem;
+            vertical-align: middle;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .data-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table tbody tr:hover {
+            background-color: rgba(58, 123, 213, 0.03);
+        }
+
+        /* Jenis Aktivitas sebagai teks biasa */
+        .activity-type {
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .activity-login { color: #28a745; }
+        .activity-edit { color: #3a7bd5; }
+        .activity-delete { color: #dc3545; }
+        .activity-create { color: #ffc107; }
+        .activity-update { color: #6c757d; }
+
+        .log-detail {
+            max-width: 300px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .log-ip {
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            
+            .filter-section .row > div {
+                margin-bottom: 1rem;
+            }
+            
+            .filter-section .d-flex {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            .filter-section .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <a class="sidebar-brand d-flex align-items-center" href="dashboard.html">
+            <img src="../assets/photos/logo.png" alt="QNET">
+            <span>QNET Admin</span>
+        </a>
+        
+        <div class="sidebar-menu">
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" href="dashboard.html">
+                        <i class="fas fa-fw fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link" href="pelanggan_baru.html">
+                        <i class="fas fa-fw fa-user-plus"></i>
+                        <span>Pelanggan Baru</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link" href="data_pelanggan.html">
+                        <i class="fas fa-fw fa-users"></i>
+                        <span>Data Pelanggan</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link" href="pembayaran.html">
+                        <i class="fas fa-fw fa-money-bill-wave"></i>
+                        <span>Pembayaran</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link" href="data_pengaduan.html">
+                        <i class="fas fa-fw fa-file-alt"></i>
+                        <span>Pengaduan</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link" href="peserta_magang.html">
+                        <i class="fas fa-fw fa-chalkboard-teacher"></i>
+                        <span>Magang</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="inventaris.html">
+                        <i class="fas fa-fw fa-boxes"></i>
+                        <span>Inventaris</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link active" href="log_aktivitas.html">
+                        <i class="fas fa-fw fa-history"></i>
+                        <span>Log Aktivitas</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="main-content">
+        <!-- Topbar -->
+        <nav class="navbar navbar-expand topbar shadow-sm">
+            <div class="container-fluid">
+                <button id="sidebarToggle" class="btn btn-link d-lg-none me-2">
+                    <i class="fas fa-bars"></i>
+                </button>
+                
+                <ul class="navbar-nav ms-auto">                    
+                    <li class="nav-item dropdown ms-2">
+                        <a class="nav-link" href="#" role="button" data-bs-toggle="dropdown">
+                            <img src="../assets/photos/user-avatar.jpg" class="user-avatar rounded-circle" alt="Admin">
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end shadow">
+                            <div class="dropdown-header">
+                                <h6>Admin QNET</h6>
+                                <span>Super Admin</span>
+                            </div>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" href="#">
+                                <i class="fas fa-sign-out-alt me-2"></i> Keluar
+                            </a>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Content -->
+        <div class="content-wrapper">
+            <!-- Page Header -->
+            <div class="page-header mb-4">
+                <div class="page-title">
+                    <h1>
+                        <i class="fas fa-history me-2"></i>Log Aktivitas Admin
+                    </h1>
+                </div>
+                <div class="page-actions">
+                    <button class="btn btn-primary">
+                        <i class="fas fa-download me-2"></i>Ekspor Log
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="filter-section">
+                <h3 class="filter-title"><i class="fas fa-filter me-2"></i>Filter Log</h3>
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Admin</label>
+                        <select class="form-select">
+                            <option selected>Semua Admin</option>
+                            <option>Admin QNET</option>
+                            <option>Staff IT</option>
+                            <option>Staff Pelanggan</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Jenis Aktivitas</label>
+                        <select class="form-select">
+                            <option selected>Semua Aktivitas</option>
+                            <option>Login</option>
+                            <option>Edit Data</option>
+                            <option>Tambah Data</option>
+                            <option>Hapus Data</option>
+                            <option>Update Sistem</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Dari Tanggal</label>
+                        <input type="date" class="form-control" value="2025-07-01">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Sampai Tanggal</label>
+                        <input type="date" class="form-control" value="2025-08-04">
+                    </div>
+                </div>
+                <div class="d-flex justify-content-end">
+                    <button class="btn btn-outline-secondary me-2">
+                        <i class="fas fa-sync me-2"></i>Reset
+                    </button>
+                    <button class="btn btn-primary">
+                        <i class="fas fa-search me-2"></i>Terapkan Filter
+                    </button>
+                </div>
+            </div>
+
+            <!-- Log Table -->
+            <div class="log-table-container">
+                <div class="log-table-header">
+                    <h3 class="log-table-title">Riwayat Aktivitas</h3>
+                    <span>Menampilkan 25 dari 1.248 aktivitas</span>
+                </div>
+                
+                <table id="logTable" class="table data-table">
+                    <thead>
+                        <tr>
+                            <th width="15%">Tanggal & Waktu</th>
+                            <th width="15%">Admin</th>
+                            <th width="15%">Jenis Aktivitas</th>
+                            <th width="35%">Detail</th>
+                            <th width="20%">IP Address</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>4 Agu 2025, 14:30:25</td>
+                            <td>Admin QNET</td>
+                            <td class="activity-type activity-login">Login</td>
+                            <td class="log-detail" title="Admin berhasil login ke sistem">Admin berhasil login ke sistem</td>
+                            <td class="log-ip">192.168.1.100</td>
+                        </tr>
+                        <tr>
+                            <td>4 Agu 2025, 14:15:10</td>
+                            <td>Staff Pelanggan</td>
+                            <td class="activity-type activity-edit">Edit Data</td>
+                            <td class="log-detail" title="Mengubah data pelanggan Muhammad Ali (ID: PLG-001)">Mengubah data pelanggan Muhammad Ali (ID: PLG-001)</td>
+                            <td class="log-ip">192.168.1.150</td>
+                        </tr>
+                        <tr>
+                            <td>4 Agu 2025, 13:45:32</td>
+                            <td>Staff Pelanggan</td>
+                            <td class="activity-type activity-create">Tambah Data</td>
+                            <td class="log-detail" title="Menambahkan pelanggan baru: Budi Santoso (ID: PLG-045)">Menambahkan pelanggan baru: Budi Santoso (ID: PLG-045)</td>
+                            <td class="log-ip">192.168.1.150</td>
+                        </tr>
+                        <tr>
+                            <td>4 Agu 2025, 12:20:15</td>
+                            <td>Admin QNET</td>
+                            <td class="activity-type activity-update">Update Sistem</td>
+                            <td class="log-detail" title="Memperbarui versi sistem ke 2.5.1">Memperbarui versi sistem ke 2.5.1</td>
+                            <td class="log-ip">192.168.1.100</td>
+                        </tr>
+                        <tr>
+                            <td>4 Agu 2025, 11:20:45</td>
+                            <td>Admin QNET</td>
+                            <td class="activity-type activity-delete">Hapus Data</td>
+                            <td class="log-detail" title="Menghapus data pengaduan #PGL-2025-078">Menghapus data pengaduan #PGL-2025-078</td>
+                            <td class="log-ip">192.168.1.100</td>
+                        </tr>
+                        <tr>
+                            <td>3 Agu 2025, 17:30:18</td>
+                            <td>Staff IT</td>
+                            <td class="activity-type activity-edit">Edit Data</td>
+                            <td class="log-detail" title="Memperbarui konfigurasi server database">Memperbarui konfigurasi server database</td>
+                            <td class="log-ip">192.168.1.200</td>
+                        </tr>
+                        <tr>
+                            <td>3 Agu 2025, 16:15:22</td>
+                            <td>Staff Pelanggan</td>
+                            <td class="activity-type activity-create">Tambah Data</td>
+                            <td class="log-detail" title="Menambahkan paket internet baru: Business Pro">Menambahkan paket internet baru: Business Pro</td>
+                            <td class="log-ip">192.168.1.150</td>
+                        </tr>
+                        <tr>
+                            <td>3 Agu 2025, 14:05:33</td>
+                            <td>Staff Pelanggan</td>
+                            <td class="activity-type activity-edit">Edit Data</td>
+                            <td class="log-detail" title="Memperbarui harga paket Premium">Memperbarui harga paket Premium</td>
+                            <td class="log-ip">192.168.1.150</td>
+                        </tr>
+                        <tr>
+                            <td>3 Agu 2025, 11:40:11</td>
+                            <td>Admin QNET</td>
+                            <td class="activity-type activity-login">Login</td>
+                            <td class="log-detail" title="Admin berhasil login ke sistem">Admin berhasil login ke sistem</td>
+                            <td class="log-ip">192.168.1.100</td>
+                        </tr>
+                        <tr>
+                            <td>2 Agu 2025, 18:20:45</td>
+                            <td>Admin QNET</td>
+                            <td class="activity-type activity-delete">Hapus Data</td>
+                            <td class="log-detail" title="Menghapus data pelanggan tidak aktif (ID: PLG-023)">Menghapus data pelanggan tidak aktif (ID: PLG-023)</td>
+                            <td class="log-ip">192.168.1.100</td>
+                        </tr>
+                        <tr>
+                            <td>2 Agu 2025, 15:30:12</td>
+                            <td>Staff IT</td>
+                            <td class="activity-type activity-update">Update Sistem</td>
+                            <td class="log-detail" title="Memperbaiki bug pada modul pembayaran">Memperbaiki bug pada modul pembayaran</td>
+                            <td class="log-ip">192.168.1.200</td>
+                        </tr>
+                        <tr>
+                            <td>2 Agu 2025, 12:15:08</td>
+                            <td>Staff Pelanggan</td>
+                            <td class="activity-type activity-edit">Edit Data</td>
+                            <td class="log-detail" title="Mengubah status pembayaran pelanggan (ID: PLG-012)">Mengubah status pembayaran pelanggan (ID: PLG-012)</td>
+                            <td class="log-ip">192.168.1.150</td>
+                        </tr>
+                        <tr>
+                            <td>1 Agu 2025, 16:45:29</td>
+                            <td>Admin QNET</td>
+                            <td class="activity-type activity-create">Tambah Data</td>
+                            <td class="log-detail" title="Menambahkan admin baru: Staff Marketing">Menambahkan admin baru: Staff Marketing</td>
+                            <td class="log-ip">192.168.1.100</td>
+                        </tr>
+                        <tr>
+                            <td>1 Agu 2025, 14:30:15</td>
+                            <td>Staff IT</td>
+                            <td class="activity-type activity-update">Update Sistem</td>
+                            <td class="log-detail" title="Menerapkan patch keamanan untuk kerentanan XSS">Menerapkan patch keamanan untuk kerentanan XSS</td>
+                            <td class="log-ip">192.168.1.200</td>
+                        </tr>
+                        <tr>
+                            <td>31 Jul 2025, 17:20:33</td>
+                            <td>Admin QNET</td>
+                            <td class="activity-type activity-delete">Hapus Data</td>
+                            <td class="log-detail" title="Menghapus data pengaduan yang sudah diselesaikan">Menghapus data pengaduan yang sudah diselesaikan</td>
+                            <td class="log-ip">192.168.1.100</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+
+    <script>
+        // Toggle Sidebar
+        document.getElementById('sidebarToggle').addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('main-content').classList.toggle('active');
+        });
+
+        // Initialize DataTable
+        $(document).ready(function() {
+            $('#logTable').DataTable({
+                responsive: true,
+                lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "All"]],
+                pageLength: 10,
+                order: [[0, 'desc']],
+                language: {
+                    search: "Cari:",
+                    lengthMenu: "Tampilkan _MENU_ entri",
+                    info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ entri",
+                    infoEmpty: "Menampilkan 0 sampai 0 dari 0 entri",
+                    infoFiltered: "(disaring dari _MAX_ total entri)",
+                    paginate: {
+                        first: "Pertama",
+                        last: "Terakhir",
+                        next: "Berikutnya",
+                        previous: "Sebelumnya"
+                    }
+                },
+                columnDefs: [
+                    { targets: [0], type: 'date' }
+                ]
+            });
+        });
+    </script>
+</body>
+</html>

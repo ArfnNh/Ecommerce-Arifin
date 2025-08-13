@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Pelanggan | Admin Panel QNET</title>
+    <meta name="description" content="Admin Panel QNET - Data Pelanggan">
+    <link rel="icon" type="image/png" href="../assets/photos/favicon.png">
+    
+    <!-- Font & Icons -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css">
+    
+    <style>
+        :root {
+            --primary: #3a7bd5;
+            --secondary: #6c757d;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --sidebar-width: 240px;
+            --header-height: 60px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f5f7fa;
+            color: #495057;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            background: white;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .sidebar-brand {
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            padding: 0 1.5rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            text-decoration: none;
+            color: var(--dark);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .sidebar-brand img {
+            height: 30px;
+            margin-right: 10px;
+        }
+
+        .sidebar-menu {
+            padding: 1rem 0;
+            overflow-y: auto;
+            height: calc(100vh - var(--header-height));
+        }
+
+        .nav-item {
+            margin: 0.25rem 1rem;
+        }
+
+        .nav-link {
+            color: var(--secondary);
+            border-radius: 6px;
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .nav-link:hover {
+            background-color: rgba(58, 123, 213, 0.1);
+            color: var(--primary);
+        }
+
+        .nav-link.active {
+            background-color: rgba(58, 123, 213, 0.15);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .nav-link i {
+            margin-right: 10px;
+            font-size: 0.9rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .badge-counter {
+            font-size: 0.65rem;
+            padding: 0.25em 0.5em;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        /* Topbar */
+        .topbar {
+            height: var(--header-height);
+            background: white;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            object-fit: cover;
+            border: 2px solid #e9ecef;
+        }
+
+        /* Content */
+        .content-wrapper {
+            padding: 1.5rem;
+        }
+
+        .page-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .page-title h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        /* Tables */
+        .data-table-wrapper {
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #e9ecef;
+            background: white;
+        }
+
+        .dataTables_wrapper .dataTables_length,
+        .dataTables_wrapper .dataTables_filter {
+            padding: 1rem;
+        }
+
+        .dataTables_wrapper .dataTables_filter input {
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 0.375rem 0.75rem;
+        }
+
+        .dataTables_wrapper .dataTables_info,
+        .dataTables_wrapper .dataTables_paginate {
+            padding: 0.75rem 1rem;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .data-table {
+            width: 100% !important;
+        }
+
+        .data-table thead th {
+            background-color: #f8f9fa;
+            color: var(--dark);
+            font-weight: 600;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .data-table tbody td {
+            padding: 0.75rem 1rem;
+            vertical-align: middle;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .data-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status-badge {
+            padding: 0.35em 0.65em;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .action-buttons .btn {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            margin-right: 0.25rem;
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background: white;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid #e9ecef;
+        }
+
+        /* Stat Cards */
+        .stat-card {
+            border: none;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            overflow: hidden;
+            height: 100%;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card .card-body {
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .stat-card .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card .stat-title {
+            color: var(--secondary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-card.primary {
+            background: rgba(58, 123, 213, 0.1);
+            border-left: 4px solid var(--primary);
+        }
+
+        .stat-card.success {
+            background: rgba(40, 167, 69, 0.1);
+            border-left: 4px solid var(--success);
+        }
+
+        .stat-card.warning {
+            background: rgba(255, 193, 7, 0.1);
+            border-left: 4px solid var(--warning);
+        }
+
+        .stat-card.danger {
+            background: rgba(220, 53, 69, 0.1);
+            border-left: 4px solid var(--danger);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <a class="sidebar-brand d-flex align-items-center" href="dashboard.html">
+            <img src="../assets/photos/logo.png" alt="QNET">
+            <span>QNET Admin</span>
+        </a>
+        
+        <div class="sidebar-menu">
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" href="dashboard.html">
+                        <i class="fas fa-fw fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link" href="pelanggan_baru.html">
+                        <i class="fas fa-fw fa-user-plus"></i>
+                        <span>Pelanggan Baru</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link active" href="data_pelanggan.html">
+                        <i class="fas fa-fw fa-users"></i>
+                        <span>Data Pelanggan</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link" href="pembayaran.html">
+                        <i class="fas fa-fw fa-money-bill-wave"></i>
+                        <span>Pembayaran</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link" href="data_pengaduan.html">
+                        <i class="fas fa-fw fa-file-alt"></i>
+                        <span>Pengaduan</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link" href="peserta_magang.html">
+                        <i class="fas fa-fw fa-chalkboard-teacher"></i>
+                        <span>Magang</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="inventaris.html">
+                        <i class="fas fa-fw fa-boxes"></i>
+                        <span>Inventaris</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="main-content">
+        <!-- Topbar -->
+        <nav class="navbar navbar-expand topbar shadow-sm">
+            <div class="container-fluid">
+                <button id="sidebarToggle" class="btn btn-link d-lg-none me-2">
+                    <i class="fas fa-bars"></i>
+                </button>
+                
+                <ul class="navbar-nav ms-auto">                    
+                    <li class="nav-item dropdown ms-2">
+                        <a class="nav-link" href="#" role="button" data-bs-toggle="dropdown">
+                            <img src="../assets/photos/user-avatar.jpg" class="user-avatar rounded-circle" alt="Admin">
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end shadow">
+                            <div class="dropdown-header">
+                                <h6>Admin QNET</h6>
+                                <span>Super Admin</span>
+                            </div>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" href="#">
+                                <i class="fas fa-sign-out-alt me-2"></i> Keluar
+                            </a>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Content -->
+        <div class="content-wrapper">
+            <!-- Page Header -->
+            <div class="page-header mb-4">
+                <h1 class="page-title">
+                    <i class="fas fa-users me-2"></i>Data Pelanggan
+                </h1>
+            </div>
+
+            <!-- Statistik Pelanggan -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="stat-card primary">
+                        <div class="card-body">
+                            <div class="stat-number">0</div>
+                            <div class="stat-title">Total Pelanggan</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="stat-card success">
+                        <div class="card-body">
+                            <div class="stat-number">0</div>
+                            <div class="stat-title">Pelanggan Aktif</div>
+                        </div>
+                    </div>
+                </div>                
+
+                <div class="col-md-4">
+                    <div class="stat-card danger">
+                        <div class="card-body">
+                            <div class="stat-number">0</div>
+                            <div class="stat-title">Pelanggan Nonaktif</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="filter-section">
+                <div class="row">
+                    <div class="col-md-4">
+                        <label for="filterStatus" class="form-label">Status</label>
+                        <select class="form-select" id="filterStatus">
+                            <option value="">Semua Status</option>
+                            <option value="aktif">Aktif</option>
+                            <option value="nonaktif">Nonaktif</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="filterPaket" class="form-label">Paket Internet</label>
+                        <select class="form-select" id="filterPaket">
+                            <option value="">Semua Paket</option>
+                            <option value="basic">Pahe Upto 6 Mbps</option>
+                            <option value="standard">Pahe Upto 12 Mbps</option>
+                            <option value="premium">Pahe Upto 18 Mbps</option>
+                            <option value="business">Pahe Upto 24 Mbps + Free 1 CCTV</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <button class="btn btn-primary w-100 me-2" id="btnFilter">
+                            <i class="fas fa-filter me-1"></i> Filter
+                        </button>
+                        <button class="btn btn-outline-secondary w-100" id="btnReset">
+                            <i class="fas fa-sync-alt me-1"></i> Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Daftar Pelanggan -->
+            <div class="card">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Daftar Pelanggan</h5>
+                    <div>
+                        <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#tambahPelangganModal">
+                            <i class="fas fa-plus me-1"></i> Tambah Pelanggan
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="data-table-wrapper">
+                        <table id="pelangganTable" class="table data-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ID Pelanggan</th>
+                                    <th>Nama</th>
+                                    <th>No. HP</th>
+                                    <th>Alamat</th>
+                                    <th>Paket</th>
+                                    <th>Tanggal Bergabung</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>PLG-001</td>
+                                    <td>Muhammad Ali</td>
+                                    <td>081234567890</td>
+                                    <td>Blok A</td>
+                                    <td>Pahe Upto 24 Mbps + Free 1 CCTV</td>
+                                    <td>15 Jun 2024</td>
+                                    <td><span class="status-badge bg-success bg-opacity-10 text-success">Aktif</span></td>
+                                    <td class="action-buttons">
+                                        <button class="btn btn-sm btn-outline-primary" title="Detail" data-bs-toggle="modal" data-bs-target="#detailModal">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-secondary" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger" title="Nonaktifkan">
+                                            <i class="fas fa-ban"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Detail Pelanggan -->
+    <div class="modal fade" id="detailModal" tabindex="-1" aria-labelledby="detailModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="detailModalLabel">Detail Pelanggan</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row mb-4">
+                        <div class="col-md-9">
+                            <h6>Informasi Pribadi</h6>
+                            <table class="table table-sm table-borderless">
+                                <tr>
+                                    <th width="40%">ID Pelanggan</th>
+                                    <td>PLG-001</td>
+                                </tr>
+                                <tr>
+                                    <th>Nama Lengkap</th>
+                                    <td>Muhammad Ali</td>
+                                </tr>
+                                <tr>
+                                    <th>Alamat</th>
+                                    <td>Blok A</td>
+                                </tr>
+                                <tr>
+                                    <th>No. HP</th>
+                                    <td>081234567890</td>
+                                </tr>
+                                <tr>
+                                    <th>Jenis Paket</th>
+                                    <td>Pahe Upto 24 Mbps + Free 1 CCTV</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <!-- <div class="col-md-6">
+                            <h6>Informasi Alamat</h6>
+                            <table class="table table-sm table-borderless">
+                                <tr>
+                                    <th width="40%">Alamat</th>
+                                    <td>Jl. Pondok Putra No. 123, Banjarmasin</td>
+                                </tr>
+                                <tr>
+                                    <th>Kecamatan</th>
+                                    <td>Banjarmasin Selatan</td>
+                                </tr>
+                                <tr>
+                                    <th>Kota/Kabupaten</th>
+                                    <td>Banjarmasin</td>
+                                </tr>
+                                <tr>
+                                    <th>Kode Pos</th>
+                                    <td>70245</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Informasi Layanan</h6>
+                            <table class="table table-sm table-borderless">
+                                <tr>
+                                    <th width="40%">Paket Internet</th>
+                                    <td>Premium - 50 Mbps</td>
+                                </tr>
+                                <tr>
+                                    <th>Tanggal Bergabung</th>
+                                    <td>15 Juni 2024</td>
+                                </tr>
+                                <tr>
+                                    <th>Status</th>
+                                    <td><span class="status-badge bg-success bg-opacity-10 text-success">Aktif</span></td>
+                                </tr>
+                                <tr>
+                                    <th>IP Address</th>
+                                    <td>192.168.1.100</td>
+                                </tr>
+                            </table>
+                        </div> -->
+                        <!-- <div class="col-md-6">
+                            <h6>Riwayat Terakhir</h6>
+                            <table class="table table-sm table-borderless">
+                                <tr>
+                                    <th width="40%">Pembayaran Terakhir</th>
+                                    <td>15 Juni 2025</td>
+                                </tr>
+                                <tr>
+                                    <th>Pengaduan Terakhir</th>
+                                    <td>10 Mei 2025</td>
+                                </tr>
+                                <tr>
+                                    <th>Teknisi Terakhir</th>
+                                    <td>Ahmad Budiman</td>
+                                </tr>
+                            </table>
+                        </div> -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tambah Pelanggan -->
+    <div class="modal fade" id="tambahPelangganModal" tabindex="-1" aria-labelledby="tambahPelangganModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="tambahPelangganModalLabel">Tambah Pelanggan Baru</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="nama" class="form-label">Nama Lengkap *</label>
+                                <input type="text" class="form-control" id="nama" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="noHp" class="form-label">No. HP *</label>
+                                <input type="tel" class="form-control" id="noHp" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="alamat" class="form-label">Alamat *</label>
+                                <textarea class="form-control" id="alamat" rows="2" required></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="paket" class="form-label">Paket Internet *</label>
+                                <select class="form-select" id="paket" required>
+                                    <option value="" selected disabled>Pilih Paket</option>
+                                    <option value="basic">Pahe Upto 6 Mbps</option>
+                                    <option value="standard">Pahe Upto 12 Mbps</option>
+                                    <option value="premium">Pahe Upto 18 Mbps</option>
+                                    <option value="business">Pahe Upto 24 Mbps + Free 1 CCTV</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="tanggalBergabung" class="form-label">Tanggal Bergabung *</label>
+                                <input type="date" class="form-control" id="tanggalBergabung" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="status" class="form-label">Status *</label>
+                                <select class="form-select" id="status" required>
+                                    <option value="aktif" selected>Aktif</option>
+                                    <option value="nonaktif">Nonaktif</option>
+                                </select>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-primary">Simpan Pelanggan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+
+    <script>
+        // Toggle Sidebar
+        document.getElementById('sidebarToggle').addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('main-content').classList.toggle('active');
+        });
+
+        // Initialize DataTables
+        $(document).ready(function() {
+            var table = $('#pelangganTable').DataTable({
+                responsive: true,
+                lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "All"]],
+                pageLength: 10,
+                language: {
+                    search: "Cari:",
+                    lengthMenu: "Tampilkan _MENU_ entri",
+                    info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ entri",
+                    infoEmpty: "Menampilkan 0 sampai 0 dari 0 entri",
+                    infoFiltered: "(disaring dari _MAX_ total entri)",
+                    paginate: {
+                        first: "Pertama",
+                        last: "Terakhir",
+                        next: "Berikutnya",
+                        previous: "Sebelumnya"
+                    }
+                }
+            });
+
+            // Filter functionality
+            $('#btnFilter').click(function() {
+                var status = $('#filterStatus').val();
+                var paket = $('#filterPaket').val();
+                var wilayah = $('#filterWilayah').val();
+                
+                // Filter by status
+                if (status) {
+                    table.column(6).search(status).draw();
+                }
+                
+                // Filter by package
+                if (paket) {
+                    table.column(4).search(paket).draw();
+                }
+                
+                // Filter by region (address)
+                if (wilayah) {
+                    table.column(3).search(wilayah).draw();
+                }
+            });
+
+            // Reset filter
+            $('#btnReset').click(function() {
+                $('#filterStatus').val('');
+                $('#filterPaket').val('');
+                $('#filterWilayah').val('');
+                table.search('').columns().search('').draw();
+            });
+        });
+    </script>
+</body>
+</html>
